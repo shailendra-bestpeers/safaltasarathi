@@ -1,0 +1,26 @@
+.waitlist-scroll {
+  display: flex;
+  gap: 24px;
+  overflow-x: auto;
+  scroll-behavior: smooth;
+  padding-bottom: 10px;
+}
+
+.waitlist-scroll::-webkit-scrollbar {
+  height: 6px;
+}
+
+.waitlist-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+.waitlist-slide {
+  min-width: 48%; /* 2 cards per row */
+}
+
+@media (max-width: 768px) {
+  .waitlist-slide {
+    min-width: 80%; /* mobile: single slide */
+  }
+}
