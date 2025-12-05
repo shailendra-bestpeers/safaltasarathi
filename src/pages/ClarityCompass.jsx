@@ -1,367 +1,535 @@
-/*
-ClarityCompass.jsx (React + Tailwind)
+import { useState, useEffect } from "react";
+import clarityData from "../components/ClarityCompassComponents/clarityData";
 
-What this file contains:
-1) Step-by-step setup instructions (below) — exactly what files to create and where.
-2) A single React component (default export) that renders the full page using Tailwind classes.
-3) An embedded "data file" export (clarityData) at the bottom — you can move this to src/data/clarityData.js if you prefer.
+import Section from "../components/ClarityCompassComponents/Section/Section";
+import Input from "../components/ClarityCompassComponents/Input/Input";
+import InputGroup from "../components/ClarityCompassComponents/InputGroup/InputGroup";
+import Textarea from "../components/ClarityCompassComponents/Textarea/Textarea";
 
-How to use:
-- Make sure your project has Tailwind configured. (Create React App + Tailwind or Vite + Tailwind)
-- Create a file: src/components/ClarityCompass.jsx and paste the code below.
-- (Optional) Move the `clarityData` export into src/data/clarityData.js and import it.
-- Import the component in App.jsx: `import ClarityCompass from './components/ClarityCompass'` and render <ClarityCompass />.
+import useProgress from "../hooks/useProgress";
+import { exportToPDF, exportToPNG } from "../utils/pdfExport";
 
-Step-by-step file split suggestion (already included inline):
-- src/components/ClarityCompass.jsx  <-- this file (component)
-- src/data/clarityData.js            <-- move the `clarityData` export here (optional)
-
-
--------------------- START OF CODE --------------------
-*/
-import React, { useState } from 'react';
-
-// Small utility: safe string -> default
-const or = (v, d = '') => (v === undefined || v === null || v === '' ? d : v);
+import Certificate from "../components/ClarityCompassComponents/Certificate/Certificate";
+import Header from "../components/ClarityCompassComponents/Header/Header";
+import Navigation from "../components/ClarityCompassComponents/Navigation/Navigation";
+import ProgressBar from "../components/ClarityCompassComponents/ProgressBar/ProgressBar";
+import Footer from "../components/ClarityCompassComponents/Footer/Footer";
 
 export default function ClarityCompass() {
-  // load initial data from embedded data file (you can move this to a separate file later)
   const [data, setData] = useState(clarityData);
-  const [progress, setProgress] = useState(0);
 
-  // controlled form handlers for an example section
-  const handleChange = (sectionKey, fieldKey, value, index = null) => {
-    setData(prev => {
-      const copy = JSON.parse(JSON.stringify(prev));
-      if (index === null) {
-        copy[sectionKey][fieldKey] = value;
-      } else {
-        copy[sectionKey][fieldKey][index] = value;
+  // ---------------- LOAD FROM LOCAL STORAGE ----------------
+  useEffect(() => {
+    const saved = localStorage.getItem("clarityData");
+    if (saved) {
+      try {
+        setData(JSON.parse(saved));
+      } catch (err) {
+        console.error("Invalid local storage data:", err);
       }
+    }
+  }, []);
+
+  const progress = useProgress(data);
+
+  // ---------------------------------------------------------
+  // ✅ FIXED handleChange — supports nested + array + simple fields
+  // ---------------------------------------------------------
+  const handleChange = (
+    section,
+    field,
+    value,
+    index = null,
+    subField = null
+  ) => {
+    setData((prev) => {
+      const copy = structuredClone(prev);
+
+      // Case 1 → Wins: achievements[index].achievement
+      if (index !== null && subField) {
+        copy[section][field][index][subField] = value;
+        return copy;
+      }
+
+      // Case 2 → InputGroup arrays (hardSkills[index])
+      if (index !== null) {
+        copy[section][field][index] = value;
+        return copy;
+      }
+
+      // Case 3 → Simple fields (superpower.who)
+      copy[section][field] = value;
+
       return copy;
     });
-    // simple progress calc (percentage of non-empty fields across main sections)
-    setTimeout(() => computeProgress(), 200);
   };
 
-  const computeProgress = () => {
-    const fields = [
-      ['wins', 'achievements'],
-      ['profile', 'hardSkills'],
-      ['superpower', 'who'],
-      ['smartGoal', 'specific'],
-      ['vision', 'threeYears'],
-      ['commit', 'fullName'],
-    ];
-    let total = 0,
-      filled = 0;
-    fields.forEach(([s, f]) => {
-      total++;
-      const val = getValueByPath(data, s, f);
-      if (Array.isArray(val)) {
-        if (val.some(v => v && v.toString().trim().length > 0)) filled++;
-      } else if (val && val.toString().trim().length > 0) filled++;
-    });
-    setProgress(Math.round((filled / total) * 100));
-  };
-
-  const getValueByPath = (obj, a, b) => (obj && obj[a] ? obj[a][b] : '');
-
+  // ADD MORE WIN ENTRY
   const addMoreWin = () => {
-    setData(prev => {
-      const copy = { ...prev };
-      copy.wins.achievements.push({ achievement: '', reason: '', strength: '' });
-      return copy;
-    });
+    setData((prev) => ({
+      ...prev,
+      wins: {
+        achievements: [
+          ...prev.wins.achievements,
+          { achievement: "", reason: "", strength: "" },
+        ],
+      },
+    }));
   };
 
+  // CLEAR ALL DATA
   const clearAll = () => {
+    localStorage.removeItem("clarityData");
     setData(clarityData);
-    setProgress(0);
   };
 
-  const downloadPDF = () => {
-    // placeholder: in real app use html2canvas + jsPDF (user can ask me to add)
-    alert('Download PDF flow not implemented in this snippet. I can add html2canvas + jsPDF on request.');
+  // SAVE TO LOCAL STORAGE
+  const saveToLocalStorage = () => {
+    localStorage.setItem("clarityData", JSON.stringify(data));
+    alert("Data saved!");
   };
+
+  // PDF / PNG exports
+  const downloadFullPDF = () =>
+    exportToPDF("clarity-page", "ClarityCompass.pdf");
+  const downloadCertificatePNG = () =>
+    exportToPNG("certificate-section", "Certificate.png");
 
   return (
-    <div className="min-h-screen bg-slate-50 p-6 md:p-12">
-      <div className="relative rounded-2xl p-8 md:p-12 shadow-2xl border-8 border-white overflow-hidden" style={{ background: 'linear-gradient(135deg,#667eea 0%,#764ba2 100%)' }}>
-        <div className="absolute top-5 left-5 w-20 h-20 border-t-4 border-l-4 border-white/30 rounded-tr-md"></div>
-        <div className="absolute top-5 right-5 w-20 h-20 border-t-4 border-r-4 border-white/30 rounded-tl-md"></div>
-        <div className="text-center relative z-10 text-white">
-          <div className="inline-block bg-white/10 p-2 rounded-full mb-4 shadow-sm">
-            <h1 className="text-3xl md:text-4xl font-extrabold tracking-wide bg-clip-text text-transparent" style={{ background: 'linear-gradient(135deg,#667eea 0%,#764ba2 100%)' }}>
-              Certificate of Clarity & Action
-            </h1>
-          </div>
-
-          <p className="mt-4 text-lg font-medium">This certificate is proudly awarded to</p>
-          <div className="mt-6 inline-block bg-white/90 p-6 rounded-xl shadow-md border-2 border-yellow-300/30">
-            <span className="text-5xl md:text-6xl font-extrabold" style={{ fontFamily: 'Georgia, serif' }}>{or(data.certificate.name, 'Your Name')}</span>
-          </div>
-
-          <p className="mt-6 text-white/90 text-lg font-medium">for successfully completing the Clarity Journey and defining their unique</p>
-          <div className="mt-2 text-2xl font-bold">Superpower Statement</div>
-
-          <div className="mt-6 mx-auto max-w-3xl p-6 rounded-xl bg-white text-slate-900 italic border-2 border-yellow-300/40 shadow-lg">
-            "As ___, I use my talent for ___, fueled by my passion for ___, to help ___ ___."
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
-            <div>
-              <div className="h-12 border-b-4 border-white/80 w-56 mb-2 shadow-sm"></div>
-              <div className="font-serif font-bold text-white text-lg">Rozgar Sarathi</div>
-              <div className="text-white/90 text-sm font-medium">Guidance Partner</div>
-            </div>
-            <div className="text-center bg-white/95 p-4 rounded-lg shadow">
-              <div className="text-xs text-slate-500 font-semibold">Awarded on:</div>
-              <div className="font-bold text-sky-600">{data.certificate.awardedOn}</div>
-              <div className="mt-2 text-xs text-slate-500 font-semibold">Certificate ID</div>
-              <div className="font-mono font-bold text-blue-700">{data.certificate.id}</div>
-            </div>
-            <div className="text-right">
-              <div className="h-12 border-b-4 border-white/80 w-56 ml-auto mb-2 shadow-sm"></div>
-              <div className="font-serif font-bold text-white text-lg">Safaltha Sarthi</div>
-              <div className="text-white/90 text-sm font-medium">Success Partner</div>
-            </div>
-          </div>
+    <div
+      id="clarity-page"
+      style={{
+        minHeight: "100vh",
+        background: "rgb(237 246 254)",
+        padding: "48px",
+      }}
+    >
+      {/* Hidden Certificate */}
+      <div style={{ position: "absolute", left: "-9999px", top: 0 }}>
+        <div id="certificate-section">
+          <Certificate data={data} />
         </div>
       </div>
 
       {/* MAIN CONTENT */}
-      <div className="max-w-6xl mx-auto mt-8">
-        <header className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-sky-600">Clarity Compass</h1>
-          <h2 className="text-xl md:text-2xl font-bold text-slate-800">From Stuck to Unstoppable</h2>
+      <div style={{ maxWidth: "1200px", margin: "40px auto" }}>
+        <Header />
 
-          <div className="mt-4 text-slate-700 max-w-3xl mx-auto">
-            <p className="font-semibold">This Clarity Compass is worth <strong>₹1,999</strong> — and you're getting it for <strong>FREE</strong>.</p>
-            <p className="mt-2 text-slate-700">Thanks to <strong>Safalta Sarathi</strong>, you now have access to a premium career clarity system designed to take you:</p>
-            <p className="mt-2 font-semibold text-sky-600">From Confusion → to Clarity → to Confidence → to Getting Hired → to Becoming Unstoppable.</p>
-          </div>
+        <Navigation />
 
-          <div className="mt-6 mx-auto bg-sky-100 p-4 rounded-lg max-w-xl">
-            <p className="font-semibold">A message from Safalta Sarathi</p>
-            <p className="text-sm text-slate-600">This isn't just a form — it's your turning point. Every answer you write is a step out of confusion and into clarity.</p>
-          </div>
-        </header>
+        <ProgressBar
+          progress={progress}
+          saveToLocalStorage={saveToLocalStorage}
+        />
 
-        {/* NAV */}
-        <nav className="flex flex-wrap justify-center gap-3 mb-6">
-          {['Wins', 'Profile', 'Superpower', 'Smart Goal', 'Vision', 'Commit'].map(k => (
-            <a key={k} href={`#${k.replace(/\s+/g, '')}`} className="px-4 py-2 rounded-full bg-white shadow text-sm font-medium text-slate-800">{k}</a>
+        {/* -----------------------------------------------------
+            1) WINS
+        ------------------------------------------------------ */}
+        <Section
+          id="Wins"
+          title="1) Celebrate Your Wins"
+          subtitle="🌟 Proof You're Closer Than You Think"
+        >
+          <p
+            style={{
+              fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
+              color: "rgb(100,116,139)",
+              marginBottom: "16px",
+              lineHeight: "1.6",
+            }}
+          >
+            You're already better than you think. This section is here to wake
+            up your inner strength. Write down 1–3 real wins.
+          </p>
+
+          {data.wins.achievements.map((item, index) => (
+            <div
+              key={index}
+              style={{
+                marginBottom: "24px",
+                paddingBottom: "16px",
+                borderBottom: "1px solid rgb(229,231,235)",
+              }}
+            >
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns:
+                    "repeat(auto-fit, minmax(250px, 1fr))",
+                  gap: "16px",
+                }}
+              >
+                <Input
+                  label="Achievement"
+                  value={item.achievement}
+                  placeholder="e.g., Organized college fest"
+                  onChange={(v) =>
+                    handleChange(
+                      "wins",
+                      "achievements",
+                      v,
+                      index,
+                      "achievement"
+                    )
+                  }
+                />
+
+                <Input
+                  label="Why it felt good"
+                  value={item.reason}
+                  placeholder="e.g., Everyone enjoyed it"
+                  onChange={(v) =>
+                    handleChange("wins", "achievements", v, index, "reason")
+                  }
+                />
+
+                <Input
+                  label="Strength used"
+                  value={item.strength}
+                  placeholder="e.g., Leadership"
+                  onChange={(v) =>
+                    handleChange("wins", "achievements", v, index, "strength")
+                  }
+                />
+              </div>
+            </div>
           ))}
-        </nav>
 
-        {/* Progress */}
-        <div className="mb-6 bg-white p-4 rounded-lg shadow">
-          <div className="flex justify-between items-center mb-2">
-            <span className="font-semibold">Progress: {progress}%</span>
-            <div>
-              <button onClick={() => {
-                // simulate save
-                alert('Saved (demo)');
-              }} className="px-3 py-1 rounded-md bg-white border">Save</button>
-            </div>
-          </div>
-          <div className="w-full h-2 bg-white rounded-full overflow-hidden">
-            <div className="h-full bg-sky-600" style={{ width: `${progress}%`, transition: 'width .3s' }} />
-          </div>
-        </div>
-
-        {/* Sections */}
-        <Section id="wins" title="1) Celebrate Your Wins" subtitleShort="Proof You're Closer Than You Think">
-          <p className="text-slate-600">You're already better than you think. Write down 1-3 real wins.</p>
-          <div className="mt-4 space-y-4">
-            {data.wins.achievements.map((a, idx) => (
-              <div key={idx} className="grid md:grid-cols-3 gap-4">
-                <div>
-                  <label className="font-semibold block mb-1">Achievement</label>
-                  <input value={a.achievement} onChange={e => handleChange('wins', 'achievements', e.target.value, idx)} placeholder="e.g., Organized college fest" className="w-full border-b p-1 bg-transparent" />
-                </div>
-                <div>
-                  <label className="font-semibold block mb-1">Why it felt good</label>
-                  <input value={a.reason} onChange={e => handleChange('wins', 'achievements', e.target.value, idx)} placeholder="e.g., Everyone enjoyed it" className="w-full border-b p-1 bg-transparent" />
-                </div>
-                <div>
-                  <label className="font-semibold block mb-1">Strength used</label>
-                  <input value={a.strength} onChange={e => handleChange('wins', 'achievements', e.target.value, idx)} placeholder="e.g., Leadership" className="w-full border-b p-1 bg-transparent" />
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="text-center mt-4">
-            <button onClick={addMoreWin} className="px-4 py-2 bg-sky-600 text-white rounded-md font-semibold">Add More</button>
+          <div style={{ textAlign: "center", marginTop: "24px" }}>
+            <button
+              onClick={addMoreWin}
+              style={{
+                padding: "10px 20px",
+                backgroundColor: "rgb(59,130,246)",
+                color: "white",
+                border: "none",
+                borderRadius: "8px",
+                cursor: "pointer",
+                fontWeight: 600,
+              }}
+            >
+              Add More
+            </button>
           </div>
         </Section>
 
-        <Section id="profile" title="2) Your Profile" subtitleShort="Your Success Toolkit">
-          <p className="text-slate-600">These aren't just skills — they're your strongest assets.</p>
-          <div className="mt-4 grid md:grid-cols-3 gap-4">
-            <div>
-              <label className="font-semibold block mb-1">Hard skills</label>
-              {data.profile.hardSkills.map((s, i) => (
-                <input key={i} value={s} onChange={e => handleChange('profile', 'hardSkills', e.target.value, i)} className="w-full border-b p-1 bg-transparent mb-2" placeholder={`e.g., Excel, Python`} />
-              ))}
-            </div>
-            <div>
-              <label className="font-semibold block mb-1">Soft skills</label>
-              {data.profile.softSkills.map((s, i) => (
-                <input key={i} value={s} onChange={e => handleChange('profile', 'softSkills', e.target.value, i)} className="w-full border-b p-1 bg-transparent mb-2" placeholder={`e.g., Communication`} />
-              ))}
-            </div>
-            <div>
-              <label className="font-semibold block mb-1">Passions</label>
-              {data.profile.passions.map((s, i) => (
-                <input key={i} value={s} onChange={e => handleChange('profile', 'passions', e.target.value, i)} className="w-full border-b p-1 bg-transparent mb-2" placeholder={`e.g., Teaching`} />
-              ))}
-            </div>
+        {/* -----------------------------------------------------
+            2) PROFILE
+        ------------------------------------------------------ */}
+        <Section
+          id="Profile"
+          title="2) Your Profile"
+          subtitle="🔧 Your Success Toolkit"
+        >
+          <p
+            style={{
+              fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
+              color: "rgb(100,116,139)",
+              marginBottom: "16px",
+              lineHeight: "1.6",
+            }}
+          >
+            These aren't just skills — they're your strongest assets.
+          </p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(250px, 1fr))",
+              gap: "16px",
+            }}
+          >
+            <InputGroup
+              label="Hard skills"
+              list={data.profile.hardSkills}
+              onChange={(v, i) => handleChange("profile", "hardSkills", v, i)}
+            />
+
+            <InputGroup
+              label="Soft skills"
+              list={data.profile.softSkills}
+              onChange={(v, i) => handleChange("profile", "softSkills", v, i)}
+            />
+
+            <InputGroup
+              label="Passions"
+              list={data.profile.passions}
+              onChange={(v, i) => handleChange("profile", "passions", v, i)}
+            />
+          </div>
+
+          <div
+            style={{
+              padding: "16px",
+              background: "rgb(219,234,254)",
+              borderRadius: "12px",
+              fontStyle: "italic",
+              marginTop: "16px",
+            }}
+          >
+            The more you understand your strengths and passions, the more people
+            see your value.
           </div>
         </Section>
 
-        <Section id="superpower" title="3) Superpower (One-liner)" subtitleShort="Your Story in a Single Line">
-          <p className="text-slate-600">This one sentence captures who you really are.</p>
-          <div className="mt-4 grid md:grid-cols-5 gap-4">
-            {['who', 'best', 'love', 'help', 'impact'].map((k, i) => (
-              <div key={k}>
-                <label className="font-semibold block mb-1">{['Who I am', 'What I do best', 'What I love', 'Who I help', 'Impact'][i]}</label>
-                <input value={data.superpower[k]} onChange={e => handleChange('superpower', k, e.target.value)} className="w-full border-b p-1 bg-transparent" />
-              </div>
-            ))}
+        {/* -----------------------------------------------------
+            3) SUPERPOWER
+        ------------------------------------------------------ */}
+        <Section
+          id="Superpower"
+          title="3) Superpower (One-liner)"
+          subtitle="⚡ Your Story in a Single Line"
+        >
+          <p
+            style={{
+              fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
+              color: "rgb(100,116,139)",
+              marginBottom: "16px",
+            }}
+          >
+            You're more than a resume. Define your one-line identity.
+          </p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: "16px",
+            }}
+          >
+            <Input
+              label="Who I am"
+              value={data.superpower.who}
+              placeholder="e.g., curious problem-solver"
+              onChange={(v) => handleChange("superpower", "who", v)}
+            />
+
+            <Input
+              label="What I do best"
+              value={data.superpower.best}
+              placeholder="e.g., simplifying ideas"
+              onChange={(v) => handleChange("superpower", "best", v)}
+            />
+
+            <Input
+              label="What I love"
+              value={data.superpower.love}
+              placeholder="e.g., helping others"
+              onChange={(v) => handleChange("superpower", "love", v)}
+            />
+
+            <Input
+              label="Who I help"
+              value={data.superpower.help}
+              placeholder="e.g., students, teams"
+              onChange={(v) => handleChange("superpower", "help", v)}
+            />
+
+            <Input
+              label="Impact"
+              value={data.superpower.impact}
+              placeholder="e.g., build useful products"
+              onChange={(v) => handleChange("superpower", "impact", v)}
+            />
           </div>
         </Section>
 
-        <Section id="smart" title="4) Your SMART Goal" subtitleShort="Turn Your Dream into a Done Deal">
-          <div className="mt-4 grid md:grid-cols-5 gap-4">
-            {['specific', 'measurable', 'achievable', 'relevant', 'timebound'].map((k, i) => (
-              <div key={k}>
-                <label className="font-semibold block mb-1">{['Specific','Measurable','Achievable','Relevant','Time-bound'][i]}</label>
-                <input value={data.smartGoal[k]} onChange={e => handleChange('smartGoal', k, e.target.value)} className="w-full border p-2 rounded bg-transparent" />
-              </div>
-            ))}
+        {/* -----------------------------------------------------
+            4) SMART GOAL
+        ------------------------------------------------------ */}
+        <Section
+          id="SmartGoal"
+          title="4) Your SMART Goal"
+          subtitle="🎯 Turn Your Dream into a Done Deal"
+        >
+          <p
+            style={{
+              fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
+              color: "rgb(100,116,139)",
+              marginBottom: "16px",
+            }}
+          >
+            A dream becomes a plan when it becomes SMART.
+          </p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(200px, 1fr))",
+              gap: "16px",
+            }}
+          >
+            <Input
+              label="Specific"
+              value={data.smartGoal.specific}
+              onChange={(v) => handleChange("smartGoal", "specific", v)}
+            />
+
+            <Input
+              label="Measurable"
+              value={data.smartGoal.measurable}
+              onChange={(v) => handleChange("smartGoal", "measurable", v)}
+            />
+
+            <Input
+              label="Achievable"
+              value={data.smartGoal.achievable}
+              onChange={(v) => handleChange("smartGoal", "achievable", v)}
+            />
+
+            <Input
+              label="Relevant"
+              value={data.smartGoal.relevant}
+              onChange={(v) => handleChange("smartGoal", "relevant", v)}
+            />
+
+            <Input
+              label="Time-bound"
+              value={data.smartGoal.timebound}
+              onChange={(v) => handleChange("smartGoal", "timebound", v)}
+            />
+          </div>
+
+          <div
+            style={{
+              padding: "16px",
+              background: "rgb(219,234,254)",
+              borderRadius: "12px",
+              fontStyle: "italic",
+              marginTop: "16px",
+            }}
+          >
+            When your goal has a timeline, it becomes real.
           </div>
         </Section>
 
-        <Section id="vision" title="5) Vision" subtitleShort="See It. Feel It. Build It.">
-          <div className="mt-4 grid md:grid-cols-2 gap-4">
-            <div>
-              <label className="font-semibold block mb-1">3 Years From Now — Career</label>
-              <textarea value={data.vision.threeYears} onChange={e => handleChange('vision', 'threeYears', e.target.value)} rows={3} className="w-full border p-2 rounded" />
-            </div>
-            <div>
-              <label className="font-semibold block mb-1">Skills & Knowledge</label>
-              <textarea value={data.vision.skills} onChange={e => handleChange('vision', 'skills', e.target.value)} rows={3} className="w-full border p-2 rounded" />
-            </div>
-            <div>
-              <label className="font-semibold block mb-1">A Day in Your Ideal Life</label>
-              <textarea value={data.vision.day} onChange={e => handleChange('vision', 'day', e.target.value)} rows={3} className="w-full border p-2 rounded" />
-            </div>
-            <div>
-              <label className="font-semibold block mb-1">The Difference You Make</label>
-              <textarea value={data.vision.difference} onChange={e => handleChange('vision', 'difference', e.target.value)} rows={3} className="w-full border p-2 rounded" />
-            </div>
+        {/* -----------------------------------------------------
+            5) VISION
+        ------------------------------------------------------ */}
+        <Section
+          id="Vision"
+          title="5) Vision"
+          subtitle="🌅 See It. Feel It. Build It."
+        >
+          <p
+            style={{
+              fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
+              color: "rgb(100,116,139)",
+              marginBottom: "16px",
+            }}
+          >
+            Paint a simple picture of your future.
+          </p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(280px, 1fr))",
+              gap: "16px",
+            }}
+          >
+            <Textarea
+              label="3 Years From Now — Career"
+              value={data.vision.threeYears}
+              onChange={(v) => handleChange("vision", "threeYears", v)}
+            />
+
+            <Textarea
+              label="Skills & Knowledge"
+              value={data.vision.skills}
+              onChange={(v) => handleChange("vision", "skills", v)}
+            />
+
+            <Textarea
+              label="A Day in Your Ideal Life"
+              value={data.vision.day}
+              onChange={(v) => handleChange("vision", "day", v)}
+            />
+
+            <Textarea
+              label="The Difference You Make"
+              value={data.vision.difference}
+              onChange={(v) => handleChange("vision", "difference", v)}
+            />
           </div>
         </Section>
 
-        <Section id="commit" title="6) Commitment" subtitleShort="This Is Your Promise to Yourself">
-          <div className="mt-4 grid md:grid-cols-4 gap-4">
-            <div>
-              <label className="font-semibold block mb-1">Full name</label>
-              <input value={data.commit.fullName} onChange={e => handleChange('commit', 'fullName', e.target.value)} className="w-full border-b p-1 bg-transparent" />
-            </div>
-            <div>
-              <label className="font-semibold block mb-1">Phone</label>
-              <input value={data.commit.phone} onChange={e => handleChange('commit', 'phone', e.target.value)} maxLength={10} className="w-full border-b p-1 bg-transparent" />
-            </div>
-            <div>
-              <label className="font-semibold block mb-1">Email</label>
-              <input value={data.commit.email} onChange={e => handleChange('commit', 'email', e.target.value)} className="w-full border-b p-1 bg-transparent" />
-            </div>
-            <div>
-              <label className="font-semibold block mb-1">Date</label>
-              <input value={data.commit.date} onChange={e => handleChange('commit', 'date', e.target.value)} type="date" className="w-full border-b p-1 bg-transparent" />
-            </div>
+        {/* -----------------------------------------------------
+            6) COMMIT
+        ------------------------------------------------------ */}
+        <Section
+          id="Commit"
+          title="6) Commitment"
+          subtitle="📝 Your Promise to Yourself"
+        >
+          <p
+            style={{
+              fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
+              color: "rgb(100,116,139)",
+              marginBottom: "16px",
+            }}
+          >
+            This is your promise to the future you.
+          </p>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns:
+                "repeat(auto-fit, minmax(220px, 1fr))",
+              gap: "16px",
+            }}
+          >
+            <Input
+              label="Full name"
+              value={data.commit.fullName}
+              onChange={(v) => handleChange("commit", "fullName", v)}
+            />
+
+            <Input
+              label="Phone"
+              value={data.commit.phone}
+              onChange={(v) => handleChange("commit", "phone", v)}
+            />
+
+            <Input
+              label="Email"
+              value={data.commit.email}
+              onChange={(v) => handleChange("commit", "email", v)}
+            />
+
+            <Input
+              type="date"
+              label="Date"
+              value={data.commit.date}
+              onChange={(v) => handleChange("commit", "date", v)}
+            />
+          </div>
+
+          <div
+            style={{
+              padding: "16px",
+              background: "rgb(219,234,254)",
+              borderRadius: "12px",
+              fontStyle: "italic",
+              marginTop: "16px",
+            }}
+          >
+            Your journey begins today.
           </div>
         </Section>
 
-        <footer className="flex flex-wrap gap-3 justify-center mt-8">
-          <button onClick={clearAll} className="px-4 py-2 bg-white border rounded">Clear All</button>
-          <button onClick={downloadPDF} disabled={progress < 80} className={`px-4 py-2 rounded ${progress >= 80 ? 'bg-sky-600 text-white' : 'bg-gray-400 text-white cursor-not-allowed'}`}>Download PDF</button>
-          <button disabled className="px-4 py-2 rounded bg-gray-400 text-white">Download Certificate</button>
-        </footer>
-
+        {/* FOOTER */}
+        <Footer
+          clearAll={clearAll}
+          downloadFullPDF={downloadFullPDF}
+          downloadCertificatePNG={downloadCertificatePNG}
+        />
       </div>
     </div>
   );
 }
-
-
-/* Small presentational Section component used above */
-function Section({ id, title, subtitleShort, children }) {
-  return (
-    <section id={id} className="bg-white rounded-lg p-6 mb-6 shadow">
-      <h2 className="text-xl font-bold mb-1">{title}</h2>
-      <p className="text-sky-600 font-semibold mb-2">{subtitleShort}</p>
-      <div className="text-slate-600 mb-4">{children}</div>
-    </section>
-  );
-}
-
-
-/* Utility data file (you can move this export to src/data/clarityData.js) */
-export const clarityData = {
-  certificate: {
-    name: 'Your Name',
-    awardedOn: '2025-12-05',
-    id: 'S14-18479415',
-  },
-  wins: {
-    achievements: [
-      { achievement: '', reason: '', strength: '' },
-    ],
-  },
-  profile: {
-    hardSkills: ['', ''],
-    softSkills: ['', ''],
-    passions: ['', ''],
-  },
-  superpower: {
-    who: '',
-    best: '',
-    love: '',
-    help: '',
-    impact: '',
-  },
-  smartGoal: {
-    specific: '',
-    measurable: '',
-    achievable: '',
-    relevant: '',
-    timebound: '',
-  },
-  vision: {
-    threeYears: '',
-    skills: '',
-    day: '',
-    difference: '',
-  },
-  commit: {
-    fullName: '',
-    phone: '',
-    email: '',
-    date: '',
-  },
-};
-
-/*
--------------------- END OF CODE --------------------
-
-Notes & next steps I can do for you (pick any):
-- Split this into separate files and produce a downloadable zip.
-- Add html2canvas + jsPDF code to enable "Download PDF" for certificate + compact layout.
-- Convert to plain CSS instead of Tailwind if you prefer the original inline-styles.
-- Add form validation and localStorage auto-save.
-
-*/

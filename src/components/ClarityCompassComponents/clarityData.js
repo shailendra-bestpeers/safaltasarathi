@@ -1,5 +1,5 @@
 // clarityData.js
-// Default initial data for Clarity Compass
+// Default initial state for the Clarity Compass application
 
 const clarityData = {
   certificate: {
