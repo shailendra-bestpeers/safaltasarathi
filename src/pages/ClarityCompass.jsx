@@ -17,6 +17,12 @@ import Footer from "../components/ClarityCompassComponents/Footer/Footer";
 
 export default function ClarityCompass() {
   const [data, setData] = useState(clarityData);
+  const [errors, setErrors] = useState({
+  fullName: "",
+  phone: "",
+  email: "",
+  date: "",
+});
 
   // ---------------- LOAD FROM LOCAL STORAGE ----------------
   useEffect(() => {
@@ -31,6 +37,40 @@ export default function ClarityCompass() {
   }, []);
 
   const progress = useProgress(data);
+
+
+  const validateCommitField = (field, value) => {
+  let msg = "";
+
+  switch (field) {
+    case "fullName":
+      if (!value.trim()) msg = "Full name is required.";
+      else if (value.trim().length < 3) msg = "Must be at least 3 characters.";
+      break;
+
+    case "phone":
+      if (!value.trim()) msg = "Phone number is required.";
+      else if (!/^[0-9]{10}$/.test(value))
+        msg = "Phone must be exactly 10 digits.";
+      break;
+
+    case "email":
+      if (!value.trim()) msg = "Email is required.";
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
+        msg = "Invalid email format.";
+      break;
+
+    case "date":
+      if (!value) msg = "Date is required.";
+      break;
+
+    default:
+      break;
+  }
+
+  setErrors((prev) => ({ ...prev, [field]: msg }));
+};
+
 
   // ---------------------------------------------------------
   // ✅ FIXED handleChange — supports nested + array + simple fields
@@ -410,118 +450,163 @@ export default function ClarityCompass() {
             5) VISION
         ------------------------------------------------------ */}
         <Section
-          id="Vision"
-          title="5) Vision"
-          subtitle="🌅 See It. Feel It. Build It."
-        >
-          <p
-            style={{
-              fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
-              color: "rgb(100,116,139)",
-              marginBottom: "16px",
-            }}
-          >
-            Paint a simple picture of your future.
-          </p>
+  id="Vision"
+  title="5) Vision"
+  subtitle="🌅 See It. Feel It. Build It."
+>
+  <p
+    style={{
+      fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
+      color: "rgb(100,116,139)",
+      marginBottom: "16px",
+    }}
+  >
+    Paint a simple picture of your future.
+  </p>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(280px, 1fr))",
-              gap: "16px",
-            }}
-          >
-            <Textarea
-              label="3 Years From Now — Career"
-              value={data.vision.threeYears}
-              onChange={(v) => handleChange("vision", "threeYears", v)}
-            />
+  <div
+    style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", // FIXED HERE
+      gap: "16px",
+      width: "100%",
+    }}
+  >
+    <Textarea
+      label="3 Years From Now — Career"
+      value={data.vision.threeYears}
+      onChange={(v) => handleChange("vision", "threeYears", v)}
+    />
 
-            <Textarea
-              label="Skills & Knowledge"
-              value={data.vision.skills}
-              onChange={(v) => handleChange("vision", "skills", v)}
-            />
+    <Textarea
+      label="Skills & Knowledge"
+      value={data.vision.skills}
+      onChange={(v) => handleChange("vision", "skills", v)}
+    />
 
-            <Textarea
-              label="A Day in Your Ideal Life"
-              value={data.vision.day}
-              onChange={(v) => handleChange("vision", "day", v)}
-            />
+    <Textarea
+      label="A Day in Your Ideal Life"
+      value={data.vision.day}
+      onChange={(v) => handleChange("vision", "day", v)}
+    />
 
-            <Textarea
-              label="The Difference You Make"
-              value={data.vision.difference}
-              onChange={(v) => handleChange("vision", "difference", v)}
-            />
-          </div>
-        </Section>
+    <Textarea
+      label="The Difference You Make"
+      value={data.vision.difference}
+      onChange={(v) => handleChange("vision", "difference", v)}
+    />
+  </div>
+</Section>
+
 
         {/* -----------------------------------------------------
             6) COMMIT
         ------------------------------------------------------ */}
         <Section
-          id="Commit"
-          title="6) Commitment"
-          subtitle="📝 Your Promise to Yourself"
-        >
-          <p
-            style={{
-              fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
-              color: "rgb(100,116,139)",
-              marginBottom: "16px",
-            }}
-          >
-            This is your promise to the future you.
-          </p>
+  id="Commit"
+  title="6) Commitment"
+  subtitle="📝 Your Promise to Yourself"
+>
+  <p
+    style={{
+      fontSize: "clamp(0.875rem, 1.5vw, 1rem)",
+      color: "rgb(100,116,139)",
+      marginBottom: "16px",
+    }}
+  >
+    This is your promise to the future you.
+  </p>
 
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns:
-                "repeat(auto-fit, minmax(220px, 1fr))",
-              gap: "16px",
-            }}
-          >
-            <Input
-              label="Full name"
-              value={data.commit.fullName}
-              onChange={(v) => handleChange("commit", "fullName", v)}
-            />
+  <div
+    style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+      gap: "16px",
+    }}
+  >
+    {/* FULL NAME */}
+    <div>
+      <Input
+        label="Full name"
+        value={data.commit.fullName}
+        onChange={(v) => {
+          handleChange("commit", "fullName", v);
+          validateCommitField("fullName", v);
+        }}
+      />
+      {errors.fullName && (
+        <p style={{ color: "red", fontSize: "12px", marginTop: "4px" }}>
+          {errors.fullName}
+        </p>
+      )}
+    </div>
 
-            <Input
-              label="Phone"
-              value={data.commit.phone}
-              onChange={(v) => handleChange("commit", "phone", v)}
-            />
+    {/* PHONE */}
+    <div>
+      <Input
+        label="Phone"
+        value={data.commit.phone}
+        onChange={(v) => {
+          handleChange("commit", "phone", v);
+          validateCommitField("phone", v);
+        }}
+      />
+      {errors.phone && (
+        <p style={{ color: "red", fontSize: "12px", marginTop: "4px" }}>
+          {errors.phone}
+        </p>
+      )}
+    </div>
 
-            <Input
-              label="Email"
-              value={data.commit.email}
-              onChange={(v) => handleChange("commit", "email", v)}
-            />
+    {/* EMAIL */}
+    <div>
+      <Input
+        label="Email"
+        value={data.commit.email}
+        onChange={(v) => {
+          handleChange("commit", "email", v);
+          validateCommitField("email", v);
+        }}
+      />
+      {errors.email && (
+        <p style={{ color: "red", fontSize: "12px", marginTop: "4px" }}>
+          {errors.email}
+        </p>
+      )}
+    </div>
 
-            <Input
-              type="date"
-              label="Date"
-              value={data.commit.date}
-              onChange={(v) => handleChange("commit", "date", v)}
-            />
-          </div>
+    {/* DATE */}
+    <div>
+      <Input
+        type="date"
+        label="Date"
+        value={data.commit.date}
+        onChange={(v) => {
+          handleChange("commit", "date", v);
+          validateCommitField("date", v);
+        }}
+      />
+      {errors.date && (
+        <p style={{ color: "red", fontSize: "12px", marginTop: "4px" }}>
+          {errors.date}
+        </p>
+      )}
+    </div>
+  </div>
 
-          <div
-            style={{
-              padding: "16px",
-              background: "rgb(219,234,254)",
-              borderRadius: "12px",
-              fontStyle: "italic",
-              marginTop: "16px",
-            }}
-          >
-            Your journey begins today.
-          </div>
-        </Section>
+  <div
+    style={{
+      padding: "16px",
+      background: "rgb(219,234,254)",
+      borderRadius: "12px",
+      fontStyle: "italic",
+      marginTop: "16px",
+    }}
+  >
+    Your journey begins today.
+  </div>
+</Section>
+
 
         {/* FOOTER */}
         <Footer

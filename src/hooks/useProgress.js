@@ -26,15 +26,23 @@ export default function useProgress(data) {
     fieldsToCheck.forEach(([section, field]) => {
       const value = data?.[section]?.[field];
 
-      if (Array.isArray(value)) {
-        if (value.some((v) => v && v.toString().trim() !== "")) {
-          filled++;
-        }
-      } else {
-        if (value && value.toString().trim() !== "") {
-          filled++;
-        }
+      // For achievements (array of objects)
+      if (Array.isArray(value) && typeof value[0] === "object") {
+        const hasAnyFilled = value.some(item =>
+          Object.values(item).some(v => v.trim() !== "")
+        );
+        if (hasAnyFilled) filled++;
+        return;
       }
+
+      // For simple arrays (skills / passions)
+      if (Array.isArray(value)) {
+        if (value.some(v => v.trim() !== "")) filled++;
+        return;
+      }
+
+      // For simple fields
+      if (value && value.trim() !== "") filled++;
     });
 
     const percent = Math.round((filled / total) * 100);

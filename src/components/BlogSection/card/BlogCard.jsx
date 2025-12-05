@@ -1,6 +1,8 @@
 import { ArrowRight } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 export default function BlogCard({ blog }) {
+  const navigate = useNavigate();
   return (
     <div
       className={`bg-white ${blog.border} rounded-2xl overflow-hidden shadow-md cursor-pointer flex flex-col transition-all duration-300 hover:-translate-y-1`}
@@ -40,6 +42,7 @@ export default function BlogCard({ blog }) {
             hover:bg-blue-500 hover:text-white 
             hover:border-transparent     
           "
+          onClick={()=>navigate(`/blog/${blog.id}`)} 
         >
           {blog.buttonname}
           <ArrowRight size={18} />
