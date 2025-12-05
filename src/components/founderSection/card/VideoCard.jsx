@@ -1,7 +1,6 @@
 import React from 'react'
-import videoCard from './videoCard'
 
-const VideoCard = () => {
+const VideoCard = (videoCard) => {
   return (
     <video
       src={videoCard.video}

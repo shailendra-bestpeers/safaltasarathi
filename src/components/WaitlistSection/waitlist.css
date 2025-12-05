@@ -16,11 +16,11 @@
 }
 
 .waitlist-slide {
-  min-width: 48%; /* 2 cards per row */
+  min-width: 48%; 
 }
 
 @media (max-width: 768px) {
   .waitlist-slide {
-    min-width: 80%; /* mobile: single slide */
+    min-width: 80%; 
   }
 }

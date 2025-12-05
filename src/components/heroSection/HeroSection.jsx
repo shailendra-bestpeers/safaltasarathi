@@ -54,7 +54,7 @@ export default function HeroSection() {
           </a>
 
           <a
-            href="#about"
+            href="#our-method"
             className="
               text-white border-2 border-white/30 px-6 py-3
               rounded-lg font-medium

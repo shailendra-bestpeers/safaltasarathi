@@ -1,7 +1,6 @@
 import React from "react";
-import FounderContentCardData from "./FounderContentCardData";
 
-const FounderContentCard = () => {
+const FounderContentCard = ({FounderContentCardData}) => {
   return (
     <>
       <h3 className="text-blue-500 text-[clamp(1.25rem,3vw,1.5rem)] font-semibold mb-4">

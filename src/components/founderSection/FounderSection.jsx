@@ -1,7 +1,7 @@
 import React from "react";
 import VideoCard from "./card/VideoCard";
 import FounderContentCard from "./card/FounderContentCard";
-import founderSectionData from "./founderSectionData";
+import founderSectionData, { FounderContentCardData, videoCardData } from "./founderSectionData";
 
 const FounderSection = () => {
   return (
@@ -27,11 +27,11 @@ const FounderSection = () => {
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
       
       <div className="flex justify-center">
-        <VideoCard />
+        <VideoCard videoCard={videoCardData} />
       </div>
 
       <div className="p-8 bg-white rounded-2xl border border-black/10 shadow-md">
-        <FounderContentCard />
+        <FounderContentCard FounderContentCardData={FounderContentCardData} />
       </div>
 
     </div>

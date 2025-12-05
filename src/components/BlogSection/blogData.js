@@ -15,6 +15,14 @@ export default [
     border: "border border-slate-200",
     buttonname:"Read Article"
   },
+  {
+    img: "https://images.pexels.com/photos/1181472/pexels-photo-1181472.jpeg",
+    time: "4 MIN READ",
+    title: "The Importance of Clarity",
+    desc: "Why most jobseekers fail and how direction changes everything.",
+    border: "border border-slate-200",
+    buttonname:"Read Article"
+  },
 ];
 
 export const blogPagedata = {

@@ -1,6 +1,7 @@
 import React from "react";
 import FeatureCard from "./card/FeatureCard";
-import featureData from "./featureData";
+import featureData, { FeatureCardData } from "./featureData";
+
 
 
 
@@ -17,8 +18,11 @@ const Features = () => {
         {featureData.subheading}
       </p>
     </div>
-
-    <FeatureCard />
+   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+  {FeatureCardData.map((item, i) => (
+    <FeatureCard item={item} key={i} />
+  ))}
+</div>
 
   </div>
 </section>

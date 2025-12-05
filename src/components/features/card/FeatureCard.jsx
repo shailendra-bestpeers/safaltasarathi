@@ -1,28 +1,22 @@
-import React from 'react'
-import FeatureCardData from './FeatureCardData'
+import React from "react";
+import * as Icons from "lucide-react";
 
+const FeatureCard = ({ item }) => {
+  const IconComponent = Icons[item.icon]; // get icon dynamically
 
-const FeatureCard = () => {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-      {FeatureCardData.map((item, i) => (
-        <div
-          key={i}
-          className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm text-center"
-        >
-          <div className="w-16 h-16 bg-blue-500/10 rounded-xl flex items-center justify-center mx-auto mb-3">
-            {item.icon}
-          </div>
+    <div className="bg-white border border-black/10 rounded-2xl p-6 shadow-sm text-center">
+      <div className="w-16 h-16 bg-blue-500/10 rounded-xl flex items-center justify-center mx-auto mb-3">
+        {IconComponent && <IconComponent {...item.iconProps} />}
+      </div>
 
-          <h3 className="text-[clamp(1.25rem,3vw,1.5rem)] font-semibold text-[#0A0E27] mb-2">
-            {item.title}
-          </h3>
+      <h3 className="text-[clamp(1.25rem,3vw,1.5rem)] font-semibold text-[#0A0E27] mb-2">
+        {item.title}
+      </h3>
 
-          <p className="text-slate-500 text-sm">{item.desc}</p>
-        </div>
-      ))}
+      <p className="text-slate-500 text-sm">{item.desc}</p>
     </div>
   );
 };
 
-export default FeatureCard
+export default FeatureCard;

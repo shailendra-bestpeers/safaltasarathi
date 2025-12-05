@@ -1,8 +1,7 @@
 
 import CourseCard from "./ModuleCard/ModuleCard";
-import { courseModules } from "./ModuleCard/moduleData";
 import "./course.css"
-import sectionContent from "./sectionContent";
+import sectionContent,{courseModules} from "./sectionContent";
 
 export default function CourseSection() {
   return (
