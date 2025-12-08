@@ -1,5 +1,5 @@
 import { ArrowRight, CircleCheckBig } from "lucide-react";
-import heroSectionData from "./heroSectionData";
+import heroSectionData from "../../../app/data/heroSection/heroSectionData";
 
 export default function HeroSection() {
   return (

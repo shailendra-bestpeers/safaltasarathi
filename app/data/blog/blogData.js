@@ -37,9 +37,9 @@ export const blogPagedata = {
    paragraph:"Learn from real experiences and proven strategies to accelerate your job search"
 }
 
-import Blog01 from "./pages/blogs/Blog01/Blog01";
-import Blog02 from "./pages/blogs/Blog02/Blog02";
-import Blog03 from "./pages/blogs/Blog03/Blog03";
+import Blog01 from "../../../src/components/BlogSection/pages/blogs/Blog01/Blog01";
+import Blog02 from "../../../src/components/BlogSection/pages/blogs/Blog02/Blog02";
+import Blog03 from "../../../src/components/BlogSection/pages/blogs/Blog03/Blog03";
 
 export const blogComponents = {
   "01": Blog01,

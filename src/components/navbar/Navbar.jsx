@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import Button from "../Button";
-import navbarData, { logo } from "./navbarData";
+import navbarData, { logo } from "../../../app/data/navbar/navbarData";
 
 export default function Navbar() {
   const [open, setOpen] = useState(false);

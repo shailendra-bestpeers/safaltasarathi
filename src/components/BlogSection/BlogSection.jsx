@@ -6,7 +6,7 @@ import { Navigation } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 
-import blogData, { blogPagedata } from "./blogData";
+import blogData, { blogPagedata } from "../../../app/data/blog/blogData";
 import BlogCard from "./card/BlogCard";
 
 export default function BlogSection() {

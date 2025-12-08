@@ -1,4 +1,4 @@
-import footerData from "./footerData";
+import footerData from "../../../app/data/footer/footerData";
 import * as Icons from "lucide-react";
 
 export default function Footer() {

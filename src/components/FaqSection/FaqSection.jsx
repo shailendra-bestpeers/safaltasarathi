@@ -1,5 +1,5 @@
 import { useState } from "react";
-import faqData, { faqPageContent } from "./faqData";
+import faqData, { faqPageContent } from "../../../app/data/FaqSection/faqData";
 import FaqItem from "./card/FaqCard";
 
 export default function FaqSection() {

@@ -1,5 +1,5 @@
 import WaitlistCard from "./card/WaitlistCard";
-import WaitlistCardData, { waitlistDescription, waitlistHeading } from "./WaitlistSectionData";
+import WaitlistCardData, { waitlistDescription, waitlistHeading } from "./../../../app/data/WaitlistSection/WaitlistSectionData";
 
 export default function WaitlistSection() {
   return (

@@ -1,5 +1,5 @@
 import { useParams } from "react-router-dom";
-import { blogComponents } from "../../components/BlogSection/blogData";
+import { blogComponents } from "../../../app/data/blog/blogData";
 
 const BlogRouter = () => {
   const { blogId } = useParams();

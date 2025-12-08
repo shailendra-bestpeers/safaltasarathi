@@ -1,7 +1,7 @@
 import React from 'react';
 import { useParams } from 'react-router-dom';
 import { Clock, Calendar, ArrowLeft, Share2, Bookmark } from 'lucide-react';
-import blogData from '../../../blogData';
+import blogData from "../../../../../../app/data/blog/blogData";
 
 const Blog03 = () => {
   const { blogId } = useParams();

@@ -1,6 +1,6 @@
 import React from "react";
 import FeatureCard from "./card/FeatureCard";
-import featureData, { FeatureCardData } from "./featureData";
+import featureData, { FeatureCardData } from "../../../app/data/features/featureData";
 
 
 

@@ -1,7 +1,7 @@
 import React from "react";
 import VideoCard from "./card/VideoCard";
 import FounderContentCard from "./card/FounderContentCard";
-import founderSectionData, { FounderContentCardData, videoCardData } from "./founderSectionData";
+import founderSectionData, { FounderContentCardData, videoCardData } from "../../../app/data/founderSection/founderSectionData";
 
 const FounderSection = () => {
   return (

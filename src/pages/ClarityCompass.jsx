@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import clarityData from "../components/ClarityCompassComponents/clarityData";
+import clarityData from "../../app/data/ClarityCompass/clarityData"
 
 import Section from "../components/ClarityCompassComponents/Section/Section";
 import Input from "../components/ClarityCompassComponents/Input/Input";
